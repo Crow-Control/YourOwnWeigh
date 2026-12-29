@@ -18,8 +18,8 @@ jobs:
       group: ci-macos-bridge-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     # macOS exercises the real PyObjC callback bindings, without Bluetooth hardware.
-    # Runners can be scarce, so only the bridge runs here.
-    runs-on: macos-15
+    # Runners can be scarce, so only the bridge runs here, on Intel where more are free.
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

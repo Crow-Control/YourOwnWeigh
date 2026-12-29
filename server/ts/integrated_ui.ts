@@ -22,6 +22,9 @@ import { WEB_APP_VERSION } from "./version.ts";
 import type { WebhookResult } from "./webhooks.ts";
 type Row = Record<string, any>;
 
+/** Runs the bridge from this release's source archive, so both always match. */
+const BRIDGE_START_COMMAND = `uvx --from "https://github.com/yourownweigh/YourOwnWeigh/archive/refs/tags/v${WEB_APP_VERSION}.zip#subdirectory=bridge" yow-bridge`;
+
 export function firmwareWorkspace(
   csrf: string,
   language: Language = "en",
@@ -31,8 +34,8 @@ export function firmwareWorkspace(
   return `<div id="firmware-workspace" data-csrf="${e(csrf)}" data-local-roster-models="${Object.keys(SCALE_MODELS).filter((model) => SCALE_MODELS[model].localRoster).join(",")}"><section class="bridge-heading"><h1>${T("nav.firmware")}</h1><div id="bridge-connection" class="bridge-status is-offline"><span class="status-dot" aria-hidden="true"></span><span id="bridge-status-text" role="status">${T("bridge.notConnected")}</span><button type="button" id="revoke-bridge" class="text-button" title="${T("bridge.disconnectHint")}" hidden>${T("bridge.disconnect")}</button></div></section>
     <section id="bridge-offline"><h2>${T("bridge.connectTitle")}</h2>
       <p>${T("bridge.connectIntro")}</p>
-      <ol><li>${T("bridge.stepInstall")}<code>python3.11 -m venv .venv &amp;&amp; .venv/bin/pip install ./bridge</code></li>
-      <li>${T("bridge.stepRunBefore")}<code>.venv/bin/yow-bridge</code>${T("bridge.stepRunAfter")}</li><li>${T("bridge.stepInvite")}</li></ol>
+      <ol><li>${T("bridge.stepInstall").replace("{uv}", '<a href="https://docs.astral.sh/uv/getting-started/installation/" target="_blank" rel="noopener">uv</a>')}</li>
+      <li>${T("bridge.stepRun")}<br><code class="copy-command">${e(BRIDGE_START_COMMAND)}</code></li><li>${T("bridge.stepInvite")}</li></ol>
       <div class="action-row"><button id="new-invitation" type="button">${T("bridge.newInvitation")}</button><button id="copy-invitation" class="secondary" type="button" hidden>${T("bridge.copyInvitation")}</button></div>
       <label id="invitation-label" hidden>${T("bridge.invitation")}<textarea id="bridge-invitation" readonly rows="3" spellcheck="false"></textarea></label>
       <p class="hint">${T("bridge.invitationHint")}</p></section>
