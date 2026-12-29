@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { firmwareWorkspace } from "../integrated_ui.ts";
+import { WEB_APP_VERSION } from "../version.ts";
 import { SCALE_MODELS } from "../models.ts";
 
 function browser(
@@ -270,6 +271,17 @@ test("WBS05 candidate is labeled, uses FLASH, and allows enrollment", async () =
   await get("confirm-flash").onclick();
   assert.equal(commands[0].name, "firmware.install");
   assert.equal(commands[0].parameters.confirmation, "FLASH");
+});
+
+test("the bridge command runs the bridge from the web app's own release", () => {
+  for (const language of ["en", "de"] as const) {
+    const workspace = firmwareWorkspace("test", language);
+    assert.ok(workspace.includes(
+      `/archive/refs/tags/v${WEB_APP_VERSION}.zip#subdirectory=bridge&quot; yow-bridge</code>`,
+    ));
+    assert.match(workspace, /<a href="https:\/\/docs\.astral\.sh\/uv\/[^>]*>uv<\/a>/);
+    assert.doesNotMatch(workspace, /\{uv\}/);
+  }
 });
 
 test("WBS05S is labeled, keeps the HTTPS-first transport list, and keeps a chosen transport", async () => {
