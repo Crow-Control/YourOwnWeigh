@@ -34,9 +34,9 @@ WBS04_CHARACTERISTIC = "00000024-5749-5448-0006-000000000000"
 # See issue #19.
 WBS05S_SERVICE = "00000020-5749-5448-000d-000000000000"
 WBS05S_CHARACTERISTIC = "00000024-5749-5448-000d-000000000000"
-# Body Comp/WBS12 answers the identity request on its own UUID pair. It has
-# no reviewed firmware yet, so the session identifies it but keeps it
-# unsupported until firmware is added. See issue #39.
+# Body Comp/WBS12 answers the identity request on this UUID pair, which the
+# Sleep mat uses too: the session checks the probed identity. There is no
+# reviewed firmware for WBS12 yet, so it stays unsupported. See issue #39.
 WBS12_SERVICE = "00000000-0000-5749-5448-494e47530000"
 WBS12_CHARACTERISTIC = "00000004-0000-5749-5448-494e47530000"
 WPP_SERVICES = (

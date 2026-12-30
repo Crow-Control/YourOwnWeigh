@@ -90,8 +90,8 @@ MODELS: dict[str, ModelSpec] = {
         display="Body Smart",
     ),
     "WBS12": ModelSpec(
-        # Body Comp/WBS12 identifies itself on its own WPP UUID pair
-        # (…-494e47530000). There is no reviewed firmware yet, so the probe
+        # Body Comp/WBS12 answers on the WPP UUID pair …-494e47530000, shared
+        # with the Sleep mat. There is no reviewed firmware yet, so the probe
         # reports the identity but leaves the scale unsupported. See issue #39.
         transport="ble",
         name=re.compile(r"\ABody Comp\Z"),

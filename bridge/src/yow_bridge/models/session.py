@@ -171,9 +171,10 @@ class ScaleSession:
         # join the identity-only allowlist below, so a probed scale is supported.
         if self.transport_kind != "classic" and body_plus_s and name == "Body+" and boot == 8 and identity["hardwareVersion"] == 0xFFFFFF:
             self.model, self.spec = "WBS05S", MODELS["WBS05S"]
-        # Body Comp/WBS12: its own service pair identifies it, but it stays
-        # unsupported (detection_only) until firmware exists for it.
-        if self.transport_kind != "classic" and body_comp:
+        # Body Comp/WBS12 shares its service pair with the Sleep mat, so only its
+        # own identity promotes it. It stays unsupported (detection_only) until
+        # firmware exists for it.
+        if self.transport_kind != "classic" and body_comp and name == "Body Comp" and boot == 2:
             self.model, self.spec = "WBS12", MODELS["WBS12"]
         classic = self.transport_kind == "classic"
         if classic:
