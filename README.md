@@ -73,17 +73,11 @@ npm run setup:cloudflare -- --name YOUR-SHORT-WORKER-NAME --deploy
 _Choose a short Worker name_: the complete hostname must fit your scale's character limit below.
 
 3. Open the HTTPS URL printed by Wrangler. Enter the bootstrap token, then pick a username and password for the first administrator. The Sync API (for reading data out of YOW) accepts account logins too, and a shared household login (`reader`) by default (you can override). Administrators add more accounts under Admin (which also holds display, backup and Sync API settings); a user account only sees and edits the people linked to it. [OpenID Connect sign-in](server/README.md#openid-connect-sign-in) is optional.
-4. Install and start the Python bridge:
-
-   ```sh
-   python3.11 -m venv .venv
-   .venv/bin/pip install ./bridge
-   .venv/bin/yow-bridge
-   ```
+4. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on a computer near your scale. In the web app, open **Firmware Bridge**, copy the command shown there and run it in Terminal. It downloads and starts the Python bridge. To run it from your checkout instead, see the [bridge guide](bridge/README.md#run-from-source).
 
 It will ask for an invite code, required for it to establish a secure connection to your server.
 
-5. In the web app, open **Firmware Bridge**, and click **Generate Connection Invitation** and paste it into Terminal. Grant Bluetooth permissions if requested. The bridge's connected status appears in the page.
+5. On the same page, click **Generate Connection Invitation** and paste it into Terminal. Grant Bluetooth permissions if requested. The bridge's connected status appears in the page.
 6. Put the scale into setup mode with its button. Press **Scan BLE** (or **Scan Classic** for older devices), and wait for that to complete.
 7. Click **Connect** against the desired device, the bridge should  identify the scale automatically.
 8. Accept **Import Device To Server**. The scales' existing settings are fetched automatically from Withings (using the MAC & Secret read from the device).

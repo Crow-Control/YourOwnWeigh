@@ -4,15 +4,21 @@ The web app supplies the interface; this local component handles Bluetooth, firm
 
 ## Install And Run
 
-Use Python 3.11+ on macOS, Linux or Windows (see [Windows Setup](#windows-setup)). On macOS, Bleak uses CoreBluetooth for WBS06 and WBS13; PyObjC uses IOBluetooth for WS-30. Bleak's minimum is macOS 10.15, subject to the installed Python and PyObjC wheels. On Monterey, use 12.3 or later because 12.0–12.2 has a discovery issue. Older systems are not tested here. See [Bleak platform support](https://bleak.readthedocs.io/en/latest/) and [macOS scanner notes](https://bleak.readthedocs.io/en/stable/backends/macos.html).
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), open **Firmware Bridge** in the web app and run the command shown there. It starts the bridge that belongs to your server's release. uv provides Python if needed, and you need no checkout. Add options such as `--log-file bridge.log` at the end.
+
+Generate an invitation on the same page and paste it into Terminal. Grant Bluetooth access to the terminal application when macOS asks. Quit other scale setup apps. WS-30 may also require macOS Bluetooth pairing.
+
+The bridge runs on macOS, Linux and Windows (see [Windows Setup](#windows-setup)). On macOS, Bleak uses CoreBluetooth for WBS06 and WBS13; PyObjC uses IOBluetooth for WS-30. Bleak's minimum is macOS 10.15, subject to the installed Python and PyObjC wheels. On Monterey, use 12.3 or later because 12.0–12.2 has a discovery issue. Older systems are not tested here. See [Bleak platform support](https://bleak.readthedocs.io/en/latest/) and [macOS scanner notes](https://bleak.readthedocs.io/en/stable/backends/macos.html).
+
+### Run From Source
+
+Use Python 3.11+ in a checkout of this repository:
 
 ```sh
 python3.11 -m venv .venv
 .venv/bin/pip install ./bridge
 .venv/bin/yow-bridge --log-file local/captures/bridge.log
 ```
-
-Open Firmware Bridge in the web app, generate an invitation and paste it into Terminal. Grant Bluetooth access to the terminal application when macOS asks. Quit other scale setup apps. WS-30 may also require macOS Bluetooth pairing.
 
 ### Linux Setup
 
@@ -28,7 +34,9 @@ Linux discovery, connection, reconnect, identity probing and server/SSID readbac
 
 ### Windows Setup
 
-Use Python 3.11+ on Windows 10/11 with a working Bluetooth adapter. Bleak uses the WinRT backend, so no extra Bluetooth packages are needed. Only Bluetooth LE scales are supported; WS-30 and WS-50 need the Classic RFCOMM transport, which has no Windows port.
+Use Windows 10/11 with a working Bluetooth adapter. Bleak uses the WinRT backend, so no extra Bluetooth packages are needed. Only Bluetooth LE scales are supported; WS-30 and WS-50 need the Classic RFCOMM transport, which has no Windows port.
+
+The command from the web app works in PowerShell too. To run from source instead:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -72,6 +80,8 @@ hardware path remains untested. The bridge implementation uses the exchange
 qualified by that diagnostic harness. See the [v551 investigation](../docs/wbs06-v551.md).
 
 An unrecognised model that speaks the same WPP identity protocol can supply credentials for the web app's read-only Withings firmware-offer lookup. Device-changing commands stay disabled. On macOS, enter the scale's pairing code when prompted; Bluetooth bonding does not register the scale with Withings or complete setup. Other Bluetooth services or probe formats need their own adapter.
+
+Body Scan (WBS08) is detected on its own identity-only WPP service pair. A matching probe reports the model with bootloader 12 and stock firmware 3201. There is no reviewed firmware for it yet, so OTA and device-changing commands stay disabled, while the read-only firmware-offer lookup remains available.
 
 Body Smart/WBS13 supports stock v1311 / bootloader 2 and YOW v100–v103, generating the pinned v103 image. Its factory identity omits the secret; YOW firmware supplies it for device import. On v100–v103, the owner hostname, Wi-Fi settings, clock and explicit Complete Setup commands are available. Live OTA, reconnect/probe, setup, local-user roster adoption, HTTP capture and HTTPS sync to the YOW Cloudflare Worker passed on 31 October 2026, including weight, body composition, heart rate and recovery of queued readings. Use local server users for its roster: Withings import requires a separate client-certificate lookup.
 
