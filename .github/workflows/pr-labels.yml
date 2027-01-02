@@ -1,0 +1,49 @@
+name: Pull request labels
+
+# Adds area labels from the changed folders and type labels from the boxes in
+# the pull request template. It only adds labels and never removes any.
+on:
+  # Needed to label pull requests from forks. This runs with write access, so
+  # never check out or run code from the pull request here.
+  pull_request_target:
+    types: [opened, edited]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const areas = {
+              "bridge/": "bridge",
+              "firmware/": "firmware",
+              "docker/": "docker/ci",
+              ".github/workflows/": "docker/ci",
+            };
+            const types = {
+              "Bug fix": "bug",
+              "New feature": "enhancement",
+              "New scale model": "new model",
+              "Documentation": "documentation",
+            };
+            const pull = { ...context.repo, pull_number: context.issue.number };
+            const labels = new Set();
+            for (const [, type] of (context.payload.pull_request.body ?? "").matchAll(/^- \[x\] (.+?)\s*$/gim))
+              if (Object.hasOwn(types, type)) labels.add(types[type]);
+            if (context.payload.action === "opened") {
+              const files = await github.paginate(github.rest.pulls.listFiles, { ...pull, per_page: 100 });
+              for (const { filename } of files)
+                for (const [folder, label] of Object.entries(areas))
+                  if (filename.startsWith(folder)) labels.add(label);
+            }
+            if (!labels.size) return;
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: context.issue.number,
+              labels: [...labels],
+            });
